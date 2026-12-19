@@ -514,6 +514,7 @@ function setDock(lm) {
     renderCard(lm);
     card.hidden = false;
     requestAnimationFrame(() => card.classList.add('is-on'));
+    document.body.classList.add('card-open');
     audio.chime();
     if (!state.dockedOnce) {
       state.dockedOnce = true;
@@ -521,6 +522,7 @@ function setDock(lm) {
     }
   } else {
     card.classList.remove('is-on');
+    document.body.classList.remove('card-open');
     setTimeout(() => !state.dock && (card.hidden = true), 300);
   }
 }
@@ -846,16 +848,18 @@ function updateHUD() {
       lm.distEl.textContent = ` · ${fmtDist(d)}`;
       const far = lm.type === 'project' ? 520 : 1600;
       const o = d > far ? 0 : d > far * 0.6 ? 1 - (d - far * 0.6) / (far * 0.4) : 1;
-      lm.labelEl.style.opacity = o.toFixed(2);
-      lm.labelEl.style.pointerEvents = o < 0.2 ? 'none' : '';
+      lm._o = o;
+      lm._d = d;
       lm.labelEl.classList.toggle('is-docked', state.dock === lm);
     }
+    declutterLabels();
     nearEl.textContent = near ? `${near.name} · ${fmtDist(nd)}` : '—';
     if (state.mapOpen) updateMapShip();
   }
   // edge indicators
   const W2 = innerWidth, H2 = innerHeight;
   const show = state.mode === 'flying' && !state.mapOpen;
+  const placed = [];
   for (const lm of indicated) {
     const el = lm.indEl;
     v3.copy(lm.position);
@@ -873,16 +877,61 @@ function updateHUD() {
       el.classList.remove('is-on');
       continue;
     }
-    const mx = isTouch ? 0.82 : 0.9, my = isTouch ? 0.7 : 0.8;
-    const m = Math.max(Math.abs(x) / mx, Math.abs(y) / my, 1e-4);
+    const mx = isTouch ? 0.8 : 0.9;
+    const padTop = (isTouch ? 84 : 90) / H2 * 2, padBot = (isTouch ? 150 : 130) / H2 * 2;
+    const myTop = 1 - padTop, myBot = 1 - padBot;
+    const my = y >= 0 ? myTop : myBot;
+    const m = Math.max(Math.abs(x) / mx, Math.abs(y) / Math.max(my, 0.2), 1e-4);
     x /= m;
     y /= m;
     const ang = Math.atan2(y, x);
+    const px = ((x + 1) / 2) * W2, py = ((1 - y) / 2) * H2;
+    const iw = (el._w ||= el.offsetWidth || 110);
+    if (placed.some((q) => Math.abs(q.x - px) < (q.w + iw) / 2 + 6 && Math.abs(q.y - py) < 32)) {
+      el.classList.remove('is-on');
+      continue;
+    }
+    placed.push({ x: px, y: py, w: iw });
     el.style.transform = `translate(${((x + 1) / 2) * W2}px, ${((1 - y) / 2) * H2}px) translate(-50%, -50%)`;
     el.style.setProperty('--ang', `${-ang}rad`);
     el.classList.add('is-on');
   }
 }
+
+// ---------------- Label declutter ----------------
+// Hides labels that would overlap a more important (docked or closer) one.
+const _rects = [];
+function declutterLabels() {
+  const W2 = innerWidth, H2 = innerHeight;
+  const items = landmarks.map((lm) => {
+    v3.copy(lm.position);
+    v3.y += lm.labelHeight;
+    v3.project(camera);
+    const vis = v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1 && lm._o > 0.05;
+    return { lm, vis, x: ((v3.x + 1) / 2) * W2, y: ((1 - v3.y) / 2) * H2, pri: state.dock === lm ? -1 : lm._d };
+  });
+  items.sort((a, b) => a.pri - b.pri);
+  _rects.length = 0;
+  for (const it of items) {
+    const el = it.lm.labelEl;
+    let o = it.lm._o;
+    if (it.vis) {
+      const w = (el._w ||= el.offsetWidth || 150), h = (el._h ||= el.offsetHeight || 44);
+      const r = { l: it.x - w / 2 - 4, r: it.x + w / 2 + 4, t: it.y - h / 2 - 3, b: it.y + h / 2 + 3 };
+      if (_rects.some((q) => r.l < q.r && r.r > q.l && r.t < q.b && r.b > q.t)) o = 0;
+      else _rects.push(r);
+    }
+    el.style.opacity = o.toFixed(2);
+    el.style.pointerEvents = o < 0.2 ? 'none' : '';
+  }
+  // world subtitle yields to any label it would cover
+  v3.set(0, -6.5, -55).project(camera);
+  const sx = ((v3.x + 1) / 2) * W2, sy = ((1 - v3.y) / 2) * H2;
+  const sw = (subtitle._w ||= subtitle.offsetWidth || 300), sh = (subtitle._h ||= subtitle.offsetHeight || 50);
+  const hit = v3.z < 1 && _rects.some((q) => sx - sw / 2 < q.r && sx + sw / 2 > q.l && sy - sh / 2 < q.b && sy + sh / 2 > q.t);
+  subtitle.style.opacity = hit ? '0' : '';
+}
+addEventListener('resize', () => { landmarks.forEach((lm) => (lm.labelEl._w = 0)); subtitle._w = 0; });
 
 // ---------------- Debug ----------------
 let dbgEl;
