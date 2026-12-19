@@ -1,0 +1,135 @@
+// ============================================================
+//  IBEX Technologies — site content
+//  Everything a visitor reads lives in this file.
+//  To plug in a site later, paste its address into `url`.
+//  An empty url shows "Launching soon" in the dock panel.
+// ============================================================
+
+export const SITE = {
+  company: 'IBEX Technologies',
+  legal: 'IBEX Tech LLC',
+  mission: 'We make cool games, apps, and tools.',
+  about:
+    'IBEX Technologies is an independent studio that builds things people actually want to play with. Every world in this system is something we made or something we are making.',
+  // Add an email address to turn on the "Open a channel" button.
+  contactEmail: '',
+  // Optional extra links shown at the comms beacon, e.g. { label: 'GitHub', url: 'https://github.com/...' }
+  links: [],
+};
+
+// Sectors are the three big planets. Positions are in world units (x, z).
+export const SECTORS = [
+  {
+    id: 'games',
+    name: 'Games',
+    title: 'The Games Nebula',
+    color: '#ff7a45',
+    position: [-380, -420],
+    blurb: 'Worlds you can play. Browser games built to pull you back for one more round.',
+  },
+  {
+    id: 'apps',
+    name: 'Apps',
+    title: 'App Archipelago',
+    color: '#43e6c8',
+    position: [380, -420],
+    blurb: 'Software with a pulse. Apps that give you a home base for your work and your agents.',
+  },
+  {
+    id: 'tools',
+    name: 'Tools',
+    title: 'The Tool Forge',
+    color: '#9b7bff',
+    position: [0, -760],
+    blurb: 'Gear for builders. Utilities and agent tech that make the other two sectors possible.',
+  },
+];
+
+// Portfolio worlds. `model` picks the 3D look:
+//   'rocky' | 'jungle' | 'station' | 'network' | 'hangar'
+// status: 'live' | 'dev' | 'soon'
+export const PROJECTS = [
+  {
+    id: 'axioms-end',
+    sector: 'games',
+    name: "Axiom's End",
+    tagline: 'A space-revenge idle game',
+    description:
+      'Mine the void, upgrade your arsenal, and take back the stars. An idle game that keeps working while you are away.',
+    status: 'live',
+    url: 'https://axioms-end.pplx.app',
+    tags: ['Idle', 'Browser', 'Sci-fi'],
+    model: 'rocky',
+  },
+  {
+    id: 'the-wild-web',
+    sector: 'games',
+    name: 'The Wild Web',
+    tagline: 'A browser survival game',
+    description:
+      'Scavenge, build, and outlast the wild in a survival game that runs right in your browser. No download required.',
+    status: 'dev',
+    url: '',
+    tags: ['Survival', 'Browser'],
+    model: 'jungle',
+  },
+  {
+    id: 'classified-game',
+    sector: 'games',
+    name: 'Classified Game',
+    tagline: 'Something is being built in here',
+    description: 'A new game is in the hangar. The doors open when it is ready to fly.',
+    status: 'soon',
+    url: '',
+    tags: ['Coming soon'],
+    model: 'hangar',
+  },
+  {
+    id: 'craftnet',
+    sector: 'apps',
+    name: 'CraftNet',
+    tagline: 'A command station for StarNet agents',
+    description:
+      'A home base for building and running AI agents, with a personal dossier that remembers who you are and what you are working on.',
+    status: 'dev',
+    url: '',
+    tags: ['Web app', 'AI agents'],
+    model: 'station',
+  },
+  {
+    id: 'classified-app',
+    sector: 'apps',
+    name: 'Classified App',
+    tagline: 'Docking soon',
+    description: 'The next app is being assembled in this bay. Check back soon.',
+    status: 'soon',
+    url: '',
+    tags: ['Coming soon'],
+    model: 'hangar',
+  },
+  {
+    id: 'starnet-agents',
+    sector: 'tools',
+    name: 'StarNet Agents',
+    tagline: 'AI agents wired to real models',
+    description:
+      'A network of task-running agents that plug straight into Perplexity models over the API, with tool calling built in.',
+    status: 'dev',
+    url: '',
+    tags: ['AI', 'API', 'Agents'],
+    model: 'network',
+  },
+  {
+    id: 'classified-tool',
+    sector: 'tools',
+    name: 'Classified Tool',
+    tagline: 'On the workbench',
+    description: 'A new tool is on the forge. It ships when it is sharp enough.',
+    status: 'soon',
+    url: '',
+    tags: ['Coming soon'],
+    model: 'hangar',
+  },
+];
+
+export const STATUS_LABEL = { live: 'Live', dev: 'In development', soon: 'In the hangar' };
