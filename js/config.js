@@ -75,8 +75,8 @@ export const PROJECTS = [
     tagline: 'A browser survival game',
     description:
       'Scavenge, build, and outlast the wild in a survival game that runs right in your browser. No download required.',
-    status: 'dev',
-    url: '',
+    status: 'live',
+    url: 'https://thewildweb.pplx.app',
     tags: ['Survival', 'Browser'],
     model: 'jungle',
   },
@@ -95,7 +95,7 @@ export const PROJECTS = [
     id: 'craftnet',
     sector: 'apps',
     name: 'CraftNet',
-    tagline: 'A command station for StarNet agents',
+    tagline: 'A command station for AI agents',
     description:
       'A home base for building and running AI agents, with a personal dossier that remembers who you are and what you are working on.',
     status: 'dev',
@@ -125,18 +125,6 @@ export const PROJECTS = [
     url: '',
     tags: ['Coming soon'],
     model: 'hangar',
-  },
-  {
-    id: 'starnet-agents',
-    sector: 'tools',
-    name: 'StarNet Agents',
-    tagline: 'AI agents wired to real models',
-    description:
-      'A network of task-running agents that plug straight into Perplexity models over the API, with tool calling built in.',
-    status: 'dev',
-    url: '',
-    tags: ['AI', 'API', 'Agents'],
-    model: 'network',
   },
   {
     id: 'classified-tool',
