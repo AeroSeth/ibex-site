@@ -552,8 +552,8 @@ const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 const camTarget = new THREE.Vector3();
 const lookTarget = new THREE.Vector3();
 const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-camera.position.set(-12, 6, 70);
-lookTarget.set(0, 4, -55);
+camera.position.set(8, 4.5, 59);
+lookTarget.set(innerWidth > 900 ? -46 : 0, 3, -50);
 
 function step(dt) {
   state.time += dt;
@@ -765,9 +765,11 @@ function step(dt) {
   // ---- Camera
   if (state.mode === 'intro') {
     const a = Math.sin(t * 0.15) * 0.25 + 0.3;
-    camTarget.set(ship.pos.x + Math.sin(a) * 20, 4.5 + Math.sin(t * 0.2) * 1.2, ship.pos.z + Math.cos(a) * 20);
+    const rad = innerWidth / innerHeight < 0.8 ? 60 : 20;
+    camTarget.set(ship.pos.x + Math.sin(a) * rad, 4.5 + Math.sin(t * 0.2) * 1.2, ship.pos.z + Math.cos(a) * rad);
     camera.position.lerp(camTarget, 1 - Math.exp(-1.5 * dt));
-    tmp.set(0, 3, -50);
+    const wide = innerWidth > 900;
+    tmp.set(wide ? -46 : 0, wide ? 3 : -12, -50);
     lookTarget.lerp(tmp, 1 - Math.exp(-2 * dt));
   } else {
     const dist = state.zoom + speedN * 8;
