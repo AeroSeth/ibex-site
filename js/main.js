@@ -229,7 +229,7 @@ const KEYMAP = {
 const held = (k) => KEYMAP[k].some((c) => keys.has(c));
 
 addEventListener('keydown', (e) => {
-  if (e.target.closest && e.target.closest('input, textarea')) return;
+  if (e.target.closest && e.target.closest('input, textarea, select')) return;
   if (state.mode === 'intro') {
     if (e.code === 'Enter' || e.code === 'Space') {
       e.preventDefault();
@@ -493,22 +493,97 @@ function renderCard(lm) {
       <ul class="card-list">${SECTORS.map((s) => `<li><button type="button" class="card-row" data-go="${s.id}" style="--c:${s.color}"><span class="card-row-dot"></span><span class="card-row-name">${esc(s.title)}</span><span aria-hidden="true" class="card-row-arrow">→</span></button></li>`).join('')}</ul>`;
   } else {
     const mail = SITE.contactEmail;
+    const d = inquiryDraft;
+    const opt = (v) => `<option value="${esc(v)}"${d.topic === v ? ' selected' : ''}>${esc(v)}</option>`;
     h = `<div class="card-kicker"><span class="dot"></span>Comms Beacon</div>
       <h2 class="card-title">Hail IBEX</h2>
-      <p class="card-desc">Have an idea, a collab, or a bug report from deep space? Send a transmission and the crew will get back to you.</p>
-      ${mail ? `<p class="card-desc"><a class="card-mail" href="mailto:${esc(mail)}">${esc(mail)}</a></p>` : ''}
-      <div class="card-actions">
-        ${mail ? `<a class="btn btn-primary" data-primary href="mailto:${esc(mail)}">Open a channel <span aria-hidden="true">↗</span></a>` : `<span class="btn btn-disabled" aria-disabled="true">Channel opening soon</span>`}
-        ${SITE.links.map((l) => `<a class="btn btn-ghost" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}
-      </div>`;
+      <p class="card-desc">Need a game, an app, a tool, or a smart glasses build? Tell us a little and we will get back to you.</p>
+      <form class="inq" id="inqForm" novalidate>
+        <div class="inq-row">
+          <label class="inq-field"><span>Name</span><input name="name" autocomplete="name" required maxlength="80" value="${esc(d.name)}" /></label>
+          <label class="inq-field"><span>Email</span><input name="email" type="email" autocomplete="email" inputmode="email" required maxlength="120" value="${esc(d.email)}" /></label>
+        </div>
+        <label class="inq-field"><span>What is it about?</span>
+          <select name="topic">${SITE.inquiryTopics.map(opt).join('')}</select></label>
+        <label class="inq-field"><span>Message</span><textarea name="message" rows="3" required maxlength="2000" placeholder="A few lines about your project, timeline, or question">${esc(d.message)}</textarea></label>
+        <p class="inq-status" id="inqStatus" role="status" aria-live="polite"></p>
+        <div class="card-actions">
+          <button type="submit" class="btn btn-primary" data-primary>Send transmission <span aria-hidden="true">↗</span></button>
+        </div>
+        ${mail ? `<p class="inq-alt">Or write to <a class="card-mail" href="mailto:${esc(mail)}">${esc(mail)}</a></p>` : ''}
+      </form>
+      ${SITE.links.length ? `<div class="card-actions">${SITE.links.map((l) => `<a class="btn btn-ghost" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}</div>` : ''}`;
   }
   card.style.setProperty('--c', lm.color);
+  card.dataset.type = lm.type;
   $('#dockBody').innerHTML = h;
+  if (lm.type === 'contact') bindInquiry();
   card.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => engageAutopilot(landmarks.find((l) => l.id === b.dataset.go))));
   card.querySelectorAll('[data-next]').forEach((b) => b.addEventListener('click', () => engageAutopilot(landmarks.find((l) => l.id === b.dataset.next))));
 }
+// ---------------- Inquiry form ----------------
+const inquiryDraft = { name: '', email: '', topic: SITE.inquiryTopics[0], message: '' };
+function bindInquiry() {
+  const form = $('#inqForm');
+  const status = $('#inqStatus');
+  if (!form) return;
+  form.addEventListener('input', () => {
+    for (const k of Object.keys(inquiryDraft)) inquiryDraft[k] = form.elements[k].value;
+  });
+  form.addEventListener('pointerdown', (e) => e.stopPropagation());
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = form.elements;
+    const data = { name: f.name.value.trim(), email: f.email.value.trim(), topic: f.topic.value, message: f.message.value.trim() };
+    form.querySelectorAll('.is-invalid').forEach((x) => x.classList.remove('is-invalid'));
+    const bad = [];
+    if (!data.name) bad.push(f.name);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) bad.push(f.email);
+    if (data.message.length < 5) bad.push(f.message);
+    if (bad.length) {
+      bad.forEach((x) => x.closest('.inq-field').classList.add('is-invalid'));
+      status.textContent = 'Please add your name, a valid email, and a short message.';
+      status.dataset.tone = 'error';
+      bad[0].focus();
+      return;
+    }
+    const btn = form.querySelector('[type=submit]');
+    if (SITE.inquiryEndpoint) {
+      btn.disabled = true;
+      status.textContent = 'Transmitting…';
+      status.dataset.tone = '';
+      try {
+        const r = await fetch(SITE.inquiryEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ ...data, _subject: `IBEX inquiry: ${data.topic}` }),
+        });
+        if (!r.ok) throw new Error(String(r.status));
+        status.textContent = 'Transmission received. We will be in touch soon.';
+        status.dataset.tone = 'ok';
+        form.reset();
+        Object.assign(inquiryDraft, { name: '', email: '', message: '', topic: SITE.inquiryTopics[0] });
+        audio.chime();
+      } catch {
+        status.textContent = 'That did not go through. Try again, or use the email link below.';
+        status.dataset.tone = 'error';
+      } finally {
+        btn.disabled = false;
+      }
+      return;
+    }
+    // No form service configured: open the visitor's email app with the message filled in.
+    const subject = `IBEX inquiry: ${data.topic} from ${data.name}`;
+    const body = `Name: ${data.name}\nEmail: ${data.email}\nTopic: ${data.topic}\n\n${data.message}`;
+    location.href = `mailto:${SITE.contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    status.textContent = 'Your email app should open with the message ready to send.';
+    status.dataset.tone = 'ok';
+  });
+}
+
 function setDock(lm) {
   if (state.dock === lm) return;
+  if (!lm && state.dock?.type === 'contact' && card.contains(document.activeElement) && document.activeElement.matches('input, textarea, select')) return;
   state.dock = lm;
   if (lm) {
     renderCard(lm);

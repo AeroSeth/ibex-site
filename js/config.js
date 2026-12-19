@@ -13,6 +13,13 @@ export const SITE = {
     'IBEX Technologies is an independent studio that builds things people actually want to play with. Every world in this system is something we made or something we are making.',
   // Add an email address to turn on the "Open a channel" button.
   contactEmail: 'ibextechllc@gmail.com',
+  // Topics offered in the Comms Beacon inquiry form.
+  inquiryTopics: ['A game', 'An app', 'Smart glasses or wearables', 'A tool or AI agent', 'Something else'],
+  // Optional: a form service endpoint (for example a Formspree URL like
+  // 'https://formspree.io/f/xxxxxxx'). When set, the form posts there and the
+  // message lands in your inbox directly. When empty, the form opens the
+  // visitor's email app with the message already written to contactEmail.
+  inquiryEndpoint: '',
   // Optional extra links shown at the comms beacon, e.g. { label: 'GitHub', url: 'https://github.com/...' }
   links: [],
 };
