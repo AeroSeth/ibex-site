@@ -401,6 +401,50 @@ export function makeProjectModel(type, color, seed = 1) {
     g.add(spin);
     g.userData.spinGroup = spin;
     g.add(makeGlow(color, 40, 0.35));
+  } else if (type === 'glasses') {
+    // giant floating pair of smart glasses with a HUD lens glow
+    radius = 15;
+    const frame = new THREE.MeshStandardMaterial({ color: '#1c1f2e', roughness: 0.35, metalness: 0.7, flatShading: true });
+    const lensMat = new THREE.MeshBasicMaterial({ color: glow(color, 1.6), transparent: true, opacity: 0.35, side: THREE.DoubleSide });
+    const hudMat = new THREE.MeshBasicMaterial({ color: glow(color, 3) });
+    const rig = new THREE.Group();
+    for (const s of [-1, 1]) {
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(5, 0.9, 8, 28), frame);
+      rim.scale.set(1.15, 0.85, 1);
+      rim.position.x = s * 6.6;
+      rig.add(rim);
+      const lens = new THREE.Mesh(new THREE.CircleGeometry(5, 28), lensMat);
+      lens.scale.set(1.15, 0.85, 1);
+      lens.position.x = s * 6.6;
+      rig.add(lens);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 14), frame);
+      arm.position.set(s * 12.2, 1, -7);
+      rig.add(arm);
+      const cam = new THREE.Mesh(new THREE.SphereGeometry(0.6, 8, 6), hudMat);
+      cam.position.set(s * 11.6, 2.2, 0.6);
+      rig.add(cam);
+    }
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.9, 0.9), frame);
+    bridge.position.y = 1.4;
+    rig.add(bridge);
+    // HUD lines on the right lens (a quote being drafted)
+    for (let i = 0; i < 4; i++) {
+      const bar = new THREE.Mesh(new THREE.PlaneGeometry(i === 3 ? 2.4 : 4.2 - i * 0.6, 0.35), hudMat);
+      bar.position.set(6.2 - (i === 3 ? 0.9 : 0), 1.6 - i * 1.1, 0.15);
+      rig.add(bar);
+    }
+    g.add(rig);
+    g.userData.bob = rig;
+    // orbiting signal rings to the off-device AI
+    const signal = new THREE.Group();
+    for (let i = 0; i < 3; i++) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(18 + i * 3, 0.12, 4, 64), new THREE.MeshBasicMaterial({ color: glow(color, 1.4), transparent: true, opacity: 0.5 - i * 0.12 }));
+      ring.rotation.x = Math.PI / 2 + i * 0.25;
+      signal.add(ring);
+    }
+    g.add(signal);
+    g.userData.spinGroup = signal;
+    g.add(makeGlow(color, 44, 0.3));
   } else {
     // hangar — classified
     radius = 10;

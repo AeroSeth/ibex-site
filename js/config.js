@@ -12,7 +12,7 @@ export const SITE = {
   about:
     'IBEX Technologies is an independent studio that builds things people actually want to play with. Every world in this system is something we made or something we are making.',
   // Add an email address to turn on the "Open a channel" button.
-  contactEmail: '',
+  contactEmail: 'ibextechllc@gmail.com',
   // Optional extra links shown at the comms beacon, e.g. { label: 'GitHub', url: 'https://github.com/...' }
   links: [],
 };
@@ -46,7 +46,7 @@ export const SECTORS = [
 ];
 
 // Portfolio worlds. `model` picks the 3D look:
-//   'rocky' | 'jungle' | 'station' | 'network' | 'hangar'
+//   'rocky' | 'jungle' | 'station' | 'network' | 'glasses' | 'hangar'
 // status: 'live' | 'dev' | 'soon'
 export const PROJECTS = [
   {
@@ -95,6 +95,18 @@ export const PROJECTS = [
     url: '',
     tags: ['Web app', 'AI agents'],
     model: 'station',
+  },
+  {
+    id: 'smart-glasses',
+    sector: 'apps',
+    name: 'Smart Glasses Apps',
+    tagline: 'Hands-free quoting for Meta smart glasses',
+    description:
+      'Wearable apps for people in the field doing inspections. Paired with off-device AI, they help you consult with clients, draft contracts, and build quotes on the spot from what the glasses see and hear.',
+    status: 'dev',
+    url: '',
+    tags: ['Meta smart glasses', 'Wearables', 'AI', 'Field quotes'],
+    model: 'glasses',
   },
   {
     id: 'classified-app',

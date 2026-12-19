@@ -496,6 +496,7 @@ function renderCard(lm) {
     h = `<div class="card-kicker"><span class="dot"></span>Comms Beacon</div>
       <h2 class="card-title">Hail IBEX</h2>
       <p class="card-desc">Have an idea, a collab, or a bug report from deep space? Send a transmission and the crew will get back to you.</p>
+      ${mail ? `<p class="card-desc"><a class="card-mail" href="mailto:${esc(mail)}">${esc(mail)}</a></p>` : ''}
       <div class="card-actions">
         ${mail ? `<a class="btn btn-primary" data-primary href="mailto:${esc(mail)}">Open a channel <span aria-hidden="true">↗</span></a>` : `<span class="btn btn-disabled" aria-disabled="true">Channel opening soon</span>`}
         ${SITE.links.map((l) => `<a class="btn btn-ghost" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}
@@ -751,6 +752,7 @@ function step(dt) {
     if (u.ringA) u.ringA.rotation.y += dt * 0.1;
     if (u.ringB) u.ringB.rotation.z += dt * 0.06;
     if (u.blink) u.blink.visible = Math.sin(t * 4) > 0;
+    if (u.bob) { u.bob.position.y = Math.sin(t * 0.9) * 1.2; u.bob.rotation.y = Math.sin(t * 0.25) * 0.6; }
     if (u.pulse) u.pulse.scale.setScalar(1 + Math.sin(t * 2.4) * 0.12);
     if (u.orb) {
       u.halo.material.opacity = 0.4 + Math.sin(t * 2) * 0.25;
