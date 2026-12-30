@@ -53,7 +53,7 @@ export const SECTORS = [
 ];
 
 // Portfolio worlds. `model` picks the 3D look:
-//   'rocky' | 'jungle' | 'station' | 'network' | 'glasses' | 'hangar'
+//   'rocky' | 'jungle' | 'road' | 'station' | 'network' | 'glasses' | 'hangar'
 // status: 'live' | 'dev' | 'soon'
 export const PROJECTS = [
   {
@@ -79,6 +79,18 @@ export const PROJECTS = [
     url: 'https://thewildweb.pplx.app',
     tags: ['Survival', 'Browser'],
     model: 'jungle',
+  },
+  {
+    id: 'rust-bound',
+    sector: 'games',
+    name: 'Rust Bound',
+    tagline: 'A driving survival game',
+    description:
+      'A first-person road trip about keeping a terrible car alive. Bolt it together, feed it fluids, decorate it badly, and see how far you get, solo or with a friend.',
+    status: 'live',
+    url: 'https://rustbound.pplx.app',
+    tags: ['Driving', 'Survival', 'Co-op', 'Browser'],
+    model: 'road',
   },
   {
     id: 'classified-game',

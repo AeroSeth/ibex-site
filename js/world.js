@@ -324,6 +324,64 @@ export function makeProjectModel(type, color, seed = 1) {
     g.userData.pivot = pivot;
     addAtmosphere(g, 13, '#7fe0a0', 1.6);
     radius = 13;
+  } else if (type === 'road') {
+    // rusty desert world with a highway around it and one stubborn car
+    radius = 14;
+    const p = makeRockyPlanet({
+      radius: 12, detail: 4, seed: 90 + seed, amp: 0.12, freq: 2.2,
+      stops: [[-0.5, '#4a2418'], [-0.1, '#9a4a26'], [0.15, '#c9853f'], [0.4, '#e8cf9a']],
+    });
+    g.add(p);
+    g.userData.spin = p;
+    const R = 14.2;
+    const track = new THREE.Group();
+    track.rotation.set(0.42, 0, 0.18);
+    const asphalt = new THREE.MeshStandardMaterial({ color: '#3b3840', roughness: 0.9, side: THREE.DoubleSide });
+    track.add(new THREE.Mesh(new THREE.CylinderGeometry(R, R, 5, 72, 1, true), asphalt));
+    const edge = new THREE.MeshStandardMaterial({ color: '#e3d8bd', roughness: 0.8 });
+    for (const s of [-1, 1]) {
+      const line = new THREE.Mesh(new THREE.TorusGeometry(R, 0.14, 4, 72), edge);
+      line.rotation.x = Math.PI / 2;
+      line.position.y = s * 2.4;
+      track.add(line);
+    }
+    const dashes = new THREE.InstancedMesh(new THREE.BoxGeometry(0.12, 0.3, 1.5), new THREE.MeshBasicMaterial({ color: glow('#ffc75a', 1.5) }), 26);
+    const m = new THREE.Matrix4();
+    for (let i = 0; i < 26; i++) {
+      const a = (i / 26) * Math.PI * 2;
+      m.makeRotationY(a);
+      m.setPosition(Math.cos(a) * (R + 0.05), 0, -Math.sin(a) * (R + 0.05));
+      dashes.setMatrixAt(i, m);
+    }
+    track.add(dashes);
+    // Car parts: +x is up (away from the planet), -z is forward
+    const paint = new THREE.MeshStandardMaterial({ color: '#b5402a', roughness: 0.6, metalness: 0.3, flatShading: true });
+    const patch = new THREE.MeshStandardMaterial({ color: '#4f9a93', roughness: 0.7, flatShading: true });
+    const dark = new THREE.MeshStandardMaterial({ color: '#17151c', roughness: 0.7, flatShading: true });
+    const car = new THREE.Group();
+    const part = (geo, mat, x, y, z) => {
+      const o = new THREE.Mesh(geo, mat);
+      o.position.set(x, y, z);
+      car.add(o);
+      return o;
+    };
+    part(new THREE.BoxGeometry(1.1, 2.6, 5.6), paint, 1.2, 0, 0);
+    part(new THREE.BoxGeometry(1.1, 2.2, 2.6), dark, 2.2, 0, 0.5);
+    part(new THREE.BoxGeometry(0.25, 2.3, 2.7), paint, 2.85, 0, 0.5);
+    part(new THREE.BoxGeometry(0.2, 2.3, 1.5), patch, 1.8, 0, -1.9);
+    part(new THREE.BoxGeometry(0.8, 1.5, 1.6), patch, 3.35, 0, 0.6);
+    for (const y of [-1.35, 1.35]) {
+      for (const z of [-1.8, 1.8]) part(new THREE.CylinderGeometry(0.75, 0.75, 0.5, 10), dark, 0.75, y, z);
+      part(new THREE.BoxGeometry(0.4, 0.5, 0.15), new THREE.MeshBasicMaterial({ color: glow('#ffe9b0', 3) }), 1.3, y * 0.65, -2.85);
+      part(new THREE.BoxGeometry(0.35, 0.5, 0.15), new THREE.MeshBasicMaterial({ color: glow('#ff3a2a', 2.5) }), 1.3, y * 0.65, 2.85);
+    }
+    car.position.x = R;
+    const lap = new THREE.Group();
+    lap.add(car);
+    track.add(lap);
+    g.add(track);
+    g.userData.spinGroup = lap;
+    addAtmosphere(g, 12, '#e8a04a', 1.4);
   } else if (type === 'station') {
     radius = 14;
     const hull = new THREE.MeshStandardMaterial({ color: '#dfe7ea', roughness: 0.45, metalness: 0.5, flatShading: true });
